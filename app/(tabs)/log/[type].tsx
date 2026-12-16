@@ -1,4 +1,4 @@
-import { EF_VERSION } from '@/constants/carbon';
+import { EF_VERSION, TRANSPORT_SINGLE_ENTRY_KM_MAX } from '@/constants/carbon';
 import { palette } from '@/constants/colors';
 import { S } from '@/constants/strings';
 import { ScreenBody } from '@/components/ScreenBody';
@@ -31,7 +31,6 @@ import {
   Card,
   Chip,
   HelperText,
-  List,
   SegmentedButtons,
   Snackbar,
   Switch,
@@ -132,7 +131,21 @@ export default function LogDetailScreen() {
     }
   }
 
+  const needsKm = ['transport_bus', 'transport_metro', 'bike', 'walk'].includes(type);
+  const distance = Number(km) * (roundTrip ? 2 : 1);
+  function validateKm() {
+    if (!needsKm) return '';
+    if (!km.trim()) return '请填写单程里程。';
+    if (!Number.isFinite(distance)) return '请填写有效里程。';
+    if (distance < 0) return '里程不能为负数。';
+    if (distance === 0) return '里程必须大于 0。';
+    if (!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(km.trim())) return '请填写十进制里程。';
+    return '';
+  }
+  const kmError = validateKm();
+
   async function handleSave() {
+    if (kmError || saving) return;
     if (!principalUserId) {
       setSnack(S.saveFailed);
       return;
@@ -142,19 +155,6 @@ export default function LogDetailScreen() {
     if (!payload) {
       setSnack(S.saveFailed);
       return;
-    }
-
-    if (
-      type === 'transport_bus' ||
-      type === 'transport_metro' ||
-      type === 'bike' ||
-      type === 'walk'
-    ) {
-      const v = Number(km);
-      if (!Number.isFinite(v) || v <= 0) {
-        setSnack('请输入合理的里程（km）。');
-        return;
-      }
     }
 
     if (type === 'standby_off') {
@@ -239,7 +239,7 @@ export default function LogDetailScreen() {
   }
 
   let preview: AvoidResult | null = null;
-  if (principalUserId) {
+  if (principalUserId && !kmError) {
     const previewPayload = buildPayload();
     if (previewPayload) {
       const logs = listLogs(600).filter((l) => l.user_id === principalUserId);
@@ -292,10 +292,7 @@ export default function LogDetailScreen() {
             </Card>
           ) : null}
 
-          {(type === 'transport_bus' ||
-            type === 'transport_metro' ||
-            type === 'bike' ||
-            type === 'walk') && (
+          {needsKm && (
             <Card mode="elevated" style={{ marginBottom: 12 }}>
               <Card.Content style={{ gap: 12 }}>
                 <Text variant="titleSmall">行程</Text>
@@ -306,17 +303,23 @@ export default function LogDetailScreen() {
                   value={km}
                   onChangeText={setKm}
                   accessibilityLabel="单程里程千米"
+                  error={Boolean(kmError)}
                 />
-                <List.Item
-                  title="往返（里程×2）"
-                  right={() => (
-                    <Switch
-                      value={roundTrip}
-                      onValueChange={setRoundTrip}
-                      accessibilityLabel="往返开关"
-                    />
-                  )}
-                />
+                {kmError ? (
+                  <HelperText type="error" accessibilityLiveRegion="polite">{kmError}</HelperText>
+                ) : distance > TRANSPORT_SINGLE_ENTRY_KM_MAX ? (
+                  <HelperText type="info" accessibilityLiveRegion="polite">
+                    行程超过单次计入上限，保留实际里程，最多按 {TRANSPORT_SINGLE_ENTRY_KM_MAX} km 估算。
+                  </HelperText>
+                ) : null}
+                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <Text variant="bodyLarge">往返（里程×2）</Text>
+                  <Switch
+                    value={roundTrip}
+                    onValueChange={setRoundTrip}
+                    accessibilityLabel="往返开关"
+                  />
+                </View>
                 <HelperText type="info">{S.estimateNotice}</HelperText>
               </Card.Content>
             </Card>
@@ -460,7 +463,7 @@ export default function LogDetailScreen() {
             mode="contained"
             onPress={() => void handleSave()}
             loading={saving}
-            disabled={saving}
+            disabled={saving || Boolean(kmError)}
             accessibilityLabel="保存记录"
           >
             保存

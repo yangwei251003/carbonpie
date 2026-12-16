@@ -1,3 +1,4 @@
+import { PUBLIC_OFFLINE_DEMO } from '@/lib/publicDemo';
 import { palette } from '@/constants/colors';
 import { S } from '@/constants/strings';
 import { ScreenBody } from '@/components/ScreenBody';
@@ -68,7 +69,7 @@ export default function LogHubScreen() {
           <View style={{ flex: 1 }}>
             <Text style={{ color: '#FFFFFF', fontSize: 18, fontWeight: '800' }}>拍照打卡</Text>
             <Text style={{ color: 'rgba(255,255,255,0.8)', marginTop: 4, lineHeight: 19 }}>
-              用照片记录一次绿色行动，AI 会帮你识别分类并给出鼓励反馈。
+              {PUBLIC_OFFLINE_DEMO ? '照片仅在本机处理，请手动选择行动分类。' : '拍照后可手动分类，配置识图服务后可获取分类建议。'}
             </Text>
           </View>
           <MaterialCommunityIcons name="chevron-right" size={22} color="#FFFFFF" />

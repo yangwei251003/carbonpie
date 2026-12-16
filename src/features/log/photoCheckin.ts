@@ -15,7 +15,7 @@ const CHECKIN_DIR = `${FileSystem.documentDirectory ?? ''}carbonpie-checkins/`;
 const FALLBACK_INSIGHT: PhotoInsight = {
   category: 'unknown',
   title: '已记录这次绿色瞬间',
-  summary: '照片已经保存成功，你可以继续手动选择分类并补充本次低碳记录。',
+  summary: '已选择照片，请手动选择分类并补充本次低碳记录。',
   encouragement: '每一次愿意记录的行动，都会让低碳生活更容易坚持下去。',
   confidence: 'low',
   tags: ['拍照打卡', '待补充'],

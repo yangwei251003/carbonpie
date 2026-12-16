@@ -1,3 +1,4 @@
+import { PUBLIC_OFFLINE_DEMO } from '@/lib/publicDemo';
 import { palette } from '@/constants/colors';
 import { captureCheckinPhoto, analyzeCheckinPhoto, type PreparedCheckinPhoto } from '@/features/log/photoCheckin';
 import { savePendingPhotoDraft } from '@/features/log/photoDraft';
@@ -43,7 +44,7 @@ export default function PhotoCheckinScreen() {
       const result = await analyzeCheckinPhoto(selected);
       setInsight(result);
       if (!result.usedAi) {
-        setSnack('照片已保存，暂未完成 AI 识图，你也可以手动选择分类。');
+        setSnack('已选择照片，请手动选择本次行动分类。');
       }
     } catch (error: any) {
       setSnack(error?.message || '拍照失败，请稍后再试');
@@ -74,7 +75,7 @@ export default function PhotoCheckinScreen() {
         </Pressable>
         <View style={{ flex: 1 }}>
           <Text style={styles.headerTitle}>拍照打卡</Text>
-          <Text style={styles.headerSub}>用图片快速识别本次低碳行动，再继续补充记录。</Text>
+          <Text style={styles.headerSub}>选择照片和分类，再补充本次低碳行动记录。</Text>
         </View>
       </View>
 
@@ -86,7 +87,7 @@ export default function PhotoCheckinScreen() {
             </View>
             <Text style={styles.emptyTitle}>拍下一次绿色行动</Text>
             <Text style={styles.emptySub}>
-              无论是骑行、步行、光盘行动还是自带杯，都可以先拍照，再让 AI 帮你判断更适合的记录分类。
+              {PUBLIC_OFFLINE_DEMO ? '离线演示仅在本机处理照片，不上传识别。请手动选择分类。' : '可以手动选择分类。配置识图服务后，所选照片会发送给该服务获取建议。'}
             </Text>
             <Pressable style={styles.primaryButton} onPress={() => void handlePick('camera')}>
               <MaterialCommunityIcons name="camera" size={20} color="#FFFFFF" />
@@ -106,7 +107,7 @@ export default function PhotoCheckinScreen() {
             {loading ? (
               <View style={styles.resultCard}>
                 <ActivityIndicator color={palette.primary} />
-                <Text style={styles.resultLoading}>AI 正在识别这张打卡照片...</Text>
+                <Text style={styles.resultLoading}>正在处理照片…</Text>
               </View>
             ) : insight ? (
               <View style={styles.resultCard}>
