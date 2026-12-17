@@ -42,6 +42,14 @@ export default function LogHubScreen() {
         选择一个场景，通常在 3 步内即可完成保存。
       </Text>
 
+      <Pressable accessibilityRole="button" accessibilityLabel="比较通勤"
+        onPress={() => router.push('/log/compare')}
+        style={{ alignItems: 'center', flexDirection: 'row', gap: 10, marginBottom: 14,
+          padding: 14, borderRadius: 18, backgroundColor: palette.mintLight }}>
+        <MaterialCommunityIcons name="bike" size={24} color={palette.primary} />
+        <Text style={{ flex: 1, color: palette.primary, fontWeight: '700' }}>比较通勤 · 公交与骑行</Text>
+        <MaterialCommunityIcons name="chevron-right" size={20} color={palette.primary} />
+      </Pressable>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="拍照打卡"

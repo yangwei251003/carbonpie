@@ -283,6 +283,14 @@ export default function HomeScreen() {
             <Text style={styles.ctaText}>记一笔</Text>
           </Pressable>
 
+          <Pressable accessibilityRole="button" accessibilityLabel="比较通勤"
+            onPress={() => router.push('/log/compare')}
+            style={{ alignItems: 'center', flexDirection: 'row', gap: 10, marginBottom: 14,
+              padding: 14, borderRadius: 18, backgroundColor: palette.mintLight }}>
+            <MaterialCommunityIcons name="bike" size={24} color={palette.primary} />
+            <Text style={{ flex: 1, color: palette.primary, fontWeight: '700' }}>比较通勤 · 公交与骑行</Text>
+            <MaterialCommunityIcons name="chevron-right" size={20} color={palette.primary} />
+          </Pressable>
           {/* ── 7日趋势小图 ── */}
           <View style={styles.chartCard}>
             <Text style={styles.sectionTitle}>7日减碳趋势</Text>
